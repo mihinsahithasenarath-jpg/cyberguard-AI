@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberGuard AI — Cybersecurity Assistant & Video Hub</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182340;
+      --text: #eef2ff;
+      --muted: #9fb0d6;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #162347, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(18, 26, 48, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #061024;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .result-box {
+      margin-top: 18px;
+      display: none;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .risk-low { color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .risk-med { color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
+    .risk-high { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    .video-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rules-list li {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .rules-list strong {
+      color: var(--text);
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    a.video-link {
+      display: inline-block;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--accent-2);
+      color: #052010;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🛡️ CyberGuard AI</h1>
+        <p>Real-world cybersecurity assistant, prevention checklist &amp; video library</p>
+      </div>
+      <div class="badge">English-Only AI Output • Defensive Use</div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Ask a Cybersecurity Question</h2>
+
+        <label for="topic">Topic</label>
+        <select id="topic">
+          <option value="general">Auto / General</option>
+          <option value="phishing_sms">Phishing SMS (Smishing)</option>
+          <option value="impersonation">Impersonation</option>
+          <option value="identity_theft">Identity Theft</option>
+          <option value="sim_swap">SIM Swap</option>
+          <option value="financial_fraud">Financial Fraud</option>
+          <option value="ransomware">Ransomware</option>
+          <option value="spyware">Spyware</option>
+          <option value="ddos">DDoS</option>
+          <option value="cyberbullying">Cyberbullying</option>
+          <option value="doxxing">Doxxing</option>
+          <option value="fake_news">Fake News</option>
+          <option value="deepfake">Deepfake</option>
+          <option value="password_defense">Password Defense</option>
+        </select>
+
+        <label for="prompt" style="margin-top: 12px;">Your Prompt (No passwords, OTPs, or card numbers)</label>
+        <textarea id="prompt" placeholder="Example: I got an SMS saying my bank account is locked with a link. What should I do?"></textarea>
+
+        <div class="row">
+          <button class="btn-primary" id="askBtn" type="button">Analyze &amp; Get Guide</button>
+          <button class="btn-secondary" id="sampleBtn" type="button">Try Off-Topic Test</button>
+          <button class="btn-secondary" id="clearBtn" type="button">Clear</button>
+        </div>
+
+        <div class="chips" id="quickChips"></div>
+        <div class="status-msg" id="statusMsg"></div>
+
+        <div class="result-box card" id="resultBox">
+          <div class="meta-bar">
+            <span class="pill" id="resTopic">Topic: -</span>
+            <span class="pill" id="resRisk">Risk Score: -</span>
+            <span class="pill" id="resVideoKey">Video Key: -</span>
+          </div>
+
+          <h3>Response</h3>
+          <p id="resReply"></p>
+
+          <h3>Prevention Steps</h3>
+          <ul id="resPreventions"></ul>
+
+          <h3>Follow-up Questions</h3>
+          <ul id="resFollowups"></ul>
+
+          <div class="video-card">
+            <div>
+              <strong>Recommended Training Video</strong>
+              <div class="status-msg" id="resVideoLabel" style="margin:2px 0 0;">-</div>
+            </div>
+            <a class="video-link" id="resVideoLink" href="#" target="_blank" rel="noopener noreferrer">Open Video on Drive</a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Rules, Safety &amp; Legal Notice</h2>
+        <ul class="rules-list">
+          <li><strong>Defensive Use Only:</strong> Use guidance strictly to protect accounts, devices, and organizations. No unauthorized access or attacks.</li>
+          <li><strong>No Sensitive Secrets:</strong> Never paste passwords, OTPs, PINs, CVVs, private keys, or ID numbers.</li>
+          <li><strong>Strict Scope &amp; Language:</strong> Off-topic prompts are redirected; AI replies, preventions, and follow-ups stay in English.</li>
+          <li><strong>Video Access:</strong> Google Drive links open in a new tab due to sharing/embedding restrictions.</li>
+          <li><strong>Disclaimer:</strong> Educational guidance only; for active fraud or breaches, contact your bank, ISP, CERT, or police immediately.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://cyberguad-by-mss.mihinsahithasenarath.workers.dev";
+
+    const SAMPLES = [
+      { label: "Bank SMS", topic: "phishing_sms", text: "I got a text claiming my bank account is suspended. How do I verify safely?" },
+      { label: "SIM Swap", topic: "sim_swap", text: "My mobile signal suddenly dropped and I can't receive OTPs." },
+      { label: "Ransomware", topic: "ransomware", text: "Files on my PC got encrypted with a ransom note. First steps?" },
+      { label: "Password Defense", topic: "password_defense", text: "How do I set up strong passwords and MFA for email?" }
+    ];
+
+    const chipsEl = document.getElementById("quickChips");
+    const topicEl = document.getElementById("topic");
+    const promptEl = document.getElementById("prompt");
+    const statusEl = document.getElementById("statusMsg");
+    const resultBox = document.getElementById("resultBox");
+
+    SAMPLES.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = s.label;
+      btn.onclick = () => {
+        topicEl.value = s.topic;
+        promptEl.value = s.text;
+      };
+      chipsEl.appendChild(btn);
+    });
+
+    function setRiskStyle(el, score) {
+      el.classList.remove("risk-low", "risk-med", "risk-high");
+      if (score >= 70) el.classList.add("risk-high");
+      else if (score >= 35) el.classList.add("risk-med");
+      else el.classList.add("risk-low");
+    }
+
+    function renderList(ul, items) {
+      ul.innerHTML = "";
+      (Array.isArray(items) ? items : []).forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = String(item);
+        ul.appendChild(li);
+      });
+    }
+
+    async function analyze() {
+      const prompt = promptEl.value.trim();
+      const topic = topicEl.value;
+      if (!prompt) {
+        statusEl.textContent = "Please enter a question first.";
+        return;
+      }
+
+      statusEl.textContent = "Contacting CyberGuard AI Worker...";
+      document.getElementById("askBtn").disabled = true;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, prompt })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.message || data?.error || `HTTP ${res.status}`);
+        }
+
+        const risk = Number(data.risk_score ?? 0);
+        document.getElementById("resTopic").textContent = `Topic: ${data.topic || topic}`;
+        const riskEl = document.getElementById("resRisk");
+        riskEl.textContent = `Risk Score: ${risk}/100`;
+        setRiskStyle(riskEl, risk);
+
+        document.getElementById("resVideoKey").textContent = `Video Key: ${data.video_key || "-"}`;
+        document.getElementById("resReply").textContent = data.reply || "";
+        renderList(document.getElementById("resPreventions"), data.preventions);
+        renderList(document.getElementById("resFollowups"), data.followups);
+
+        const videoUrl = data.video_url || "#";
+        const linkEl = document.getElementById("resVideoLink");
+        linkEl.href = videoUrl;
+        document.getElementById("resVideoLabel").textContent = videoUrl;
+
+        resultBox.style.display = "block";
+        statusEl.textContent = "Response received.";
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message || err}`;
+      } finally {
+        document.getElementById("askBtn").disabled = false;
+      }
+    }
+
+    document.getElementById("askBtn").addEventListener("click", analyze);
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      topicEl.value = "general";
+      promptEl.value = "Best biryani recipe";
+      analyze();
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      promptEl.value = "";
+      statusEl.textContent = "";
+      resultBox.style.display = "none";
+    });
+  </script>
+</body>
+</html>
